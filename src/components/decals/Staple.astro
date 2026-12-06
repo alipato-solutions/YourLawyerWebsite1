@@ -1,0 +1,22 @@
+---
+interface Props { class?: string; rotate?: number }
+const { class: className = '', rotate = -20 } = Astro.props;
+---
+
+<span class:list={['staple', className]} style={`--r:${rotate}deg`} aria-hidden="true"></span>
+
+<style>
+  .staple {
+    position: absolute;
+    width: 46px;
+    height: 7px;
+    border: 2px solid #8b939c;
+    border-bottom: 0;
+    border-radius: 2px 2px 0 0;
+    background: linear-gradient(#d6dbe0, #9aa2aa);
+    transform: rotate(var(--r));
+    box-shadow: 0 2px 2px rgba(0, 0, 0, 0.3);
+    z-index: 4;
+    pointer-events: none;
+  }
+</style>

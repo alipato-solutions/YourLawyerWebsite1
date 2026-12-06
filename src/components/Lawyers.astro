@@ -1,0 +1,91 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import Folder from './Folder.astro';
+import PaperClip from './decals/PaperClip.astro';
+import { folders, lawyers, lawyersIntro, site } from '../config/site';
+const f = folders.lawyers;
+const tilt = [-1.6, 1.2, -0.8, 1.8];
+---
+
+<Folder id={f.id} num={f.num} tab={f.tab} index={2} color={f.color}>
+  <div class="head">
+    <p class="eyebrow" data-reveal><span class="num">{f.num}</span> — Counsel on record</p>
+    <h2 class="heading-lg" data-type>{lawyersIntro.heading}</h2>
+    <p class="lede" data-reveal>{lawyersIntro.text}</p>
+  </div>
+
+  <ul class="dossiers" data-deal>
+    {lawyers.map((l, i) => (
+      <li class="dossier" style={`--r:${tilt[i % tilt.length]}deg`}>
+        <article class="paper sheet" tabindex="0" aria-label={`${l.name}, ${l.role}`}>
+          <figure class="mug">
+            <PaperClip class="clip" />
+            <Image src={l.image} alt={`Portrait of ${l.name}`} widths={[300, 600]} sizes="(max-width: 700px) 78vw, 300px" />
+          </figure>
+          <dl>
+            <div><dt>Name</dt><dd class="name">{l.name}</dd></div>
+            <div><dt>Practice</dt><dd>{l.role}</dd></div>
+            <div><dt>Status</dt><dd><span class="dot"></span>Active · Admitted</dd></div>
+          </dl>
+          <div class="contact">
+            <span class="contact-label">Contact</span>
+            <span class="reveal">
+              <ul class="social">
+                {site.social.map((s) => (
+                  <li><a href={s.href} aria-label={`${l.name} on ${s.label}`}><Icon name={s.icon} /></a></li>
+                ))}
+              </ul>
+              <span class="bar" aria-hidden="true"></span>
+            </span>
+          </div>
+        </article>
+      </li>
+    ))}
+  </ul>
+  <p class="hint" aria-hidden="true">Hover a file to declassify contact details</p>
+</Folder>
+
+<style>
+  .head { max-width: 760px; }
+  .eyebrow { margin-bottom: 18px; }
+  .lede { margin-top: 18px; }
+
+  .dossiers { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; margin-top: clamp(40px, 5vw, 64px); }
+  .dossier { transform: rotate(var(--r)); transition: transform 0.35s cubic-bezier(.2, .8, .2, 1); }
+  .dossier:hover, .dossier:focus-within { transform: rotate(0) translateY(-10px); }
+  .sheet { padding: 16px 16px 18px; outline: none; transition: box-shadow 0.3s; }
+  .dossier:hover .sheet, .sheet:focus-visible { box-shadow: var(--shadow-lift); }
+  .sheet:focus-visible { outline: 2px dashed var(--orange); outline-offset: 4px; }
+  .mug { position: relative; }
+  .mug :global(.clip) { top: -30px; right: 22px; transform: rotate(10deg); }
+  .mug img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(1) contrast(1.05); transition: filter 0.5s; }
+  .dossier:hover .mug img, .dossier:focus-within .mug img { filter: grayscale(0) contrast(1); }
+
+  dl { margin-top: 16px; display: grid; gap: 8px; }
+  dl div { display: grid; grid-template-columns: 76px 1fr; gap: 8px; align-items: baseline; border-bottom: 1px dotted var(--rule); padding-bottom: 6px; }
+  dt { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+  dd { font-size: 14px; line-height: 1.35; }
+  .name { font-family: var(--font-type); font-size: 19px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3c8d4a; margin-right: 6px; vertical-align: 1px; }
+
+  .contact { display: grid; grid-template-columns: 76px 1fr; gap: 8px; align-items: center; margin-top: 10px; }
+  .contact-label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+  .reveal { position: relative; overflow: hidden; height: 30px; }
+  .social { list-style: none; display: flex; gap: 6px; height: 100%; align-items: center; }
+  .social a { display: grid; place-items: center; width: 28px; height: 28px; color: var(--ink); border: 1px solid var(--ink); border-radius: 50%; font-size: 14px; }
+  .social a:hover { background: var(--orange); border-color: var(--orange); }
+  .bar { position: absolute; inset: 4px 0; background: var(--ink); transform-origin: 100% 50%; transition: transform 0.45s cubic-bezier(.7, 0, .2, 1); }
+  .dossier:hover .bar, .dossier:focus-within .bar { transform: scaleX(0); }
+
+  .hint { margin-top: 28px; font-size: 13px; color: var(--ink-faint); font-style: italic; }
+
+  @media (max-width: 1100px) { .dossiers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 700px) {
+    .dossiers { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 18px; padding: 30px 6px 18px; margin-inline: -6px; scrollbar-width: none; }
+    .dossiers::-webkit-scrollbar { display: none; }
+    .dossier { flex: 0 0 78%; scroll-snap-align: center; }
+    .hint { display: none; }
+  }
+  @media (hover: none) { .bar { transform: scaleX(0); } .mug img { filter: none; } }
+</style>

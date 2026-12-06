@@ -1,0 +1,19 @@
+---
+import { Icon } from 'astro-icon/components';
+import { site } from '../config/site';
+---
+
+<a href="/#top" class="logo" aria-label={`${site.name} — home`}>
+  <span class="logo-mark"><Icon name="mdi:scale-balance" /></span>
+  <span class="logo-word">{site.name}<span class="logo-dot">.</span></span>
+</a>
+
+<style>
+  .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--paper); text-decoration: none; }
+  .logo-mark {
+    display: grid; place-items: center; width: 36px; height: 36px;
+    border: 1.5px solid var(--orange); border-radius: 50%; color: var(--orange); font-size: 20px;
+  }
+  .logo-word { font-family: var(--font-type); font-size: 22px; letter-spacing: 0.02em; }
+  .logo-dot { color: var(--orange); }
+</style>

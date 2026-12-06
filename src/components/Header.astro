@@ -1,0 +1,114 @@
+---
+import { Icon } from 'astro-icon/components';
+import Logo from './Logo.astro';
+import { nav } from '../config/site';
+---
+
+<header class="site-header" data-header>
+  <div class="bar">
+    <Logo />
+    <nav id="main-nav" aria-label="Main">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={item.href}><span class="n">{item.num}</span>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+      <a href="#contact" class="btn nav-cta">Open a Case</a>
+    </nav>
+    <button class="menu-toggle" aria-controls="main-nav" aria-expanded="false">
+      <Icon name="mdi:menu" class="icon-open" />
+      <Icon name="mdi:close" class="icon-close" />
+      <span class="sr-only">Menu</span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const toggle = header.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const setOpen = (open: boolean) => {
+    header.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    document.documentElement.classList.toggle('menu-open', open);
+  };
+  toggle.addEventListener('click', () => setOpen(!header.classList.contains('open')));
+  header.querySelectorAll('#main-nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: var(--header-h);
+    transition: background 0.3s, backdrop-filter 0.3s;
+  }
+  .site-header.scrolled { background: rgba(16, 26, 49, 0.82); backdrop-filter: blur(8px); }
+  .bar {
+    height: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    /* right padding leaves room for the docked gavel seal */
+    padding: 0 116px 0 clamp(16px, 3vw, 36px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  nav { display: flex; align-items: center; gap: 28px; }
+  nav ul { display: flex; gap: 6px; list-style: none; }
+  nav ul a {
+    display: inline-flex; align-items: baseline; gap: 6px;
+    padding: 8px 12px;
+    color: var(--paper);
+    text-decoration: none;
+    font-family: var(--font-type);
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    border-radius: 8px 8px 0 0;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+  }
+  nav ul a .n { font-family: var(--font-body); font-size: 11px; color: var(--orange); }
+  nav ul a:hover { background: var(--manila); color: var(--ink); transform: translateY(-3px); }
+  nav ul a:hover .n { color: var(--stamp); }
+  .nav-cta { padding: 10px 18px; font-size: 15px; box-shadow: 3px 3px 0 #000; }
+  .menu-toggle { display: none; background: none; border: 0; color: var(--paper); font-size: 30px; line-height: 0; cursor: pointer; padding: 6px; }
+  .icon-close { display: none; }
+
+  @media (max-width: 1080px) {
+    .bar { padding-right: 84px; }
+    .menu-toggle { display: block; }
+    nav {
+      position: fixed;
+      inset: var(--header-h) 12px auto 12px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 18px;
+      padding: 22px;
+      background: var(--manila);
+      background-image: var(--grain);
+      border-radius: 4px 12px 12px 12px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+      transform: translateY(-12px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+    }
+    nav ul { flex-direction: column; gap: 0; }
+    nav ul li + li { border-top: 1px dashed rgba(0, 0, 0, 0.25); }
+    nav ul a { color: var(--ink); font-size: 20px; padding: 12px 4px; width: 100%; border-radius: 0; }
+    nav ul a .n { color: var(--stamp); font-size: 13px; }
+    nav ul a:hover { background: none; transform: translateX(6px); }
+    .nav-cta { justify-content: center; }
+    .site-header.open nav { opacity: 1; visibility: visible; transform: none; }
+    .site-header.open .icon-open { display: none; }
+    .site-header.open .icon-close { display: inline; }
+    .site-header.open { background: rgba(16, 26, 49, 0.95); }
+  }
+</style>

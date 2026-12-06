@@ -1,0 +1,21 @@
+---
+// Strip of translucent masking tape with torn ends.
+interface Props { class?: string; rotate?: number }
+const { class: className = '', rotate = -3 } = Astro.props;
+---
+
+<span class:list={['tape', className]} style={`--r:${rotate}deg`} aria-hidden="true"></span>
+
+<style>
+  .tape {
+    position: absolute;
+    width: 110px;
+    height: 30px;
+    background: rgba(236, 224, 190, 0.78);
+    transform: rotate(var(--r));
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    clip-path: polygon(3% 0, 97% 4%, 100% 22%, 97% 45%, 100% 70%, 96% 100%, 4% 96%, 0 74%, 3% 50%, 0 25%);
+    pointer-events: none;
+    z-index: 3;
+  }
+</style>

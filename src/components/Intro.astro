@@ -1,0 +1,140 @@
+---
+// Opening sequence + the gavel that later docks as a seal in the top-right corner.
+// All motion lives in src/scripts/main.ts; this file is markup + resting styles.
+import Gavel from './decals/Gavel.astro';
+import Stamp from './decals/Stamp.astro';
+import { site, caseFile } from '../config/site';
+---
+
+<div class="intro" data-intro aria-hidden="true">
+  <div class="intro-desk"></div>
+  <div class="cover" data-cover>
+    <div class="cover-tab">Case File</div>
+    <div class="cover-label paper">
+      <p class="eyebrow">Attorneys &amp; Counselors at Law</p>
+      <p class="cover-title" data-cover-title>{site.name}.</p>
+      <dl class="cover-meta">
+        <div><dt>Case</dt><dd>{caseFile.number}</dd></div>
+        <div><dt>Client</dt><dd>{caseFile.client}</dd></div>
+        <div><dt>Status</dt><dd>Pending review</dd></div>
+      </dl>
+    </div>
+    <div class="cover-stamp" data-cover-stamp>
+      <Stamp text="Case Opened" sub={caseFile.filed} rotate={-9} />
+    </div>
+    <div class="shock" data-shock><i></i><i></i><i></i></div>
+  </div>
+  <button class="skip" type="button" data-skip>Skip intro &rarr;</button>
+</div>
+
+<div class="seal" data-seal aria-hidden="true">
+  <svg viewBox="0 0 100 100">
+    <defs><path id="seal-path" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0" /></defs>
+    <circle cx="50" cy="50" r="48" fill="var(--paper)" />
+    <circle cx="50" cy="50" r="45" fill="none" stroke="var(--stamp)" stroke-width="1.5" />
+    <circle cx="50" cy="50" r="30" fill="none" stroke="var(--stamp)" stroke-width="1" stroke-dasharray="2 2" />
+    <text font-size="9.5" letter-spacing="2.6" fill="var(--stamp)" font-family="Courier Prime, monospace" font-weight="700">
+      <textPath href="#seal-path">YOURLAWYER · COUNSEL · EST 2026 ·</textPath>
+    </text>
+  </svg>
+</div>
+
+<a href="#top" class="gavel-dock" data-gavel aria-label="Back to top">
+  <span class="gavel-stage" data-gavel-stage><Gavel /></span>
+</a>
+
+<style>
+  /* Only shown when the inline head script decided the intro should play. */
+  .intro { display: none; }
+  :global(html.intro-play) .intro { display: block; }
+  :global(html.intro-play) body { overflow: hidden; }
+  /* hidden until the timeline positions them — prevents a pre-intro flash/jump */
+  :global(html.intro-play) .cover { opacity: 0; }
+  :global(html.intro-play) .gavel-dock { visibility: hidden; }
+
+  .intro { position: fixed; inset: 0; z-index: 90; perspective: 2200px; }
+  .intro-desk {
+    position: absolute; inset: 0;
+    background: var(--desk);
+    background-image: radial-gradient(ellipse at 50% 40%, rgba(252, 163, 17, 0.08), transparent 65%), var(--grain);
+  }
+  .cover {
+    position: absolute;
+    inset: clamp(70px, 9vh, 110px) clamp(14px, 6vw, 110px) clamp(24px, 5vh, 60px);
+    background: var(--manila);
+    background-image: var(--grain), linear-gradient(160deg, rgba(255, 255, 255, 0.18), transparent 50%);
+    border-radius: 4px 14px 14px 14px;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    transform-origin: 0% 50%;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: clamp(40px, 8vh, 90px);
+  }
+  .cover-tab {
+    position: absolute;
+    top: -44px; left: 4%;
+    height: 46px; padding: 0 34px;
+    display: grid; place-items: center;
+    background: inherit;
+    border-radius: 12px 12px 0 0;
+    clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+    font-family: var(--font-type);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .cover-label {
+    width: min(520px, 86%);
+    padding: 26px 32px;
+    text-align: center;
+    transform: rotate(-1deg);
+    border-top: 6px solid var(--stamp);
+  }
+  .cover-title { font-family: var(--font-type); font-size: clamp(36px, 6vw, 64px); line-height: 1.1; margin: 8px 0 14px; min-height: 1.1em; }
+  .cover-meta { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .cover-meta dt { color: var(--ink-faint); font-size: 11px; }
+  .cover-meta dd { font-weight: 700; }
+  .cover-stamp { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font-size: clamp(26px, 4vw, 44px); z-index: 2; }
+  .shock { position: absolute; left: 50%; top: 66%; width: 0; height: 0; }
+  .shock i { position: absolute; left: -60px; top: -18px; width: 120px; height: 36px; border: 2px solid rgba(31, 29, 26, 0.5); border-radius: 50%; opacity: 0; }
+  .skip {
+    position: absolute; right: 20px; bottom: 18px; z-index: 3;
+    background: none; border: 1px dashed rgba(247, 242, 230, 0.6); color: var(--paper);
+    padding: 8px 14px; cursor: pointer; font-family: var(--font-type); letter-spacing: 0.06em;
+  }
+  .skip:hover { background: var(--paper); color: var(--ink); }
+
+  /* corner seal the gavel docks into */
+  .seal {
+    position: fixed;
+    top: calc((var(--header-h) - var(--seal)) / 2);
+    right: 20px;
+    --seal: 70px;
+    width: var(--seal);
+    height: var(--seal);
+    z-index: 55;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+    transform: scale(0) rotate(-90deg);
+    pointer-events: none;
+  }
+  .seal svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+  .gavel-dock {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 95;
+    display: none;
+    transform-origin: 0 0;
+    cursor: pointer;
+  }
+  :global(html.js) .gavel-dock { display: block; }
+  .gavel-stage { display: block; transform-origin: 50% 50%; }
+  .gavel-dock:focus-visible { outline-offset: 6px; }
+
+  @media (max-width: 768px) {
+    .seal { --seal: 56px; right: 12px; }
+    .cover { padding-top: 48px; }
+  }
+</style>

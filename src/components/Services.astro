@@ -1,0 +1,95 @@
+---
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import Folder from './Folder.astro';
+import Staple from './decals/Staple.astro';
+import Stamp from './decals/Stamp.astro';
+import { folders, offer, services, serviceCodes } from '../config/site';
+const f = folders.services;
+---
+
+<Folder id={f.id} num={f.num} tab={f.tab} index={1} color={f.color}>
+  <div class="head">
+    <div>
+      <p class="eyebrow" data-reveal><span class="num">{f.num}</span> — {offer.label}</p>
+      <h2 class="heading-lg" data-type>{offer.heading}</h2>
+    </div>
+    <figure class="brief" data-reveal>
+      <Staple class="s1" rotate={-24} />
+      <Staple class="s2" rotate={18} />
+      <Image src={offer.image} alt={offer.imageAlt} widths={[420, 840]} sizes="(max-width: 900px) 90vw, 420px" />
+      <figcaption>Fig. 1 — Consultation in progress</figcaption>
+    </figure>
+  </div>
+
+  <ol class="cases" data-deal>
+    {services.map((s, i) => (
+      <li class="case" style={`--r:${i % 2 ? 0.7 : -0.6}deg`}>
+        <article class="card">
+          <div class="card-top">
+            <span class="code">File {String(i + 1).padStart(2, '0')}-{serviceCodes[i]}</span>
+            <span class="icon"><Icon name={s.icon} /></span>
+          </div>
+          <h3>{s.title}</h3>
+          <ul>
+            {s.items.map((item) => <li>{item}</li>)}
+          </ul>
+          <div class="card-foot">
+            <span class="barcode" aria-hidden="true"></span>
+            <span>Ref. {serviceCodes[i]}-{String(i + 1).padStart(4, '0')}</span>
+          </div>
+          <div class="card-stamp"><Stamp text="We handle this" rotate={-10} /></div>
+        </article>
+      </li>
+    ))}
+  </ol>
+</Folder>
+
+<style>
+  .head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+  .eyebrow { margin-bottom: 18px; }
+  .brief { position: relative; background: #fbf9f3; padding: 12px 12px 14px; box-shadow: var(--shadow-lift); transform: rotate(2.4deg); justify-self: end; max-width: 420px; }
+  .brief img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; filter: sepia(0.2); }
+  .brief :global(.s1) { top: -3px; left: 22px; }
+  .brief :global(.s2) { top: -3px; right: 22px; }
+  .brief figcaption { margin-top: 10px; font-size: 13px; color: var(--ink-faint); font-style: italic; }
+
+  .cases { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 22px; margin-top: clamp(40px, 5vw, 70px); }
+  .case { filter: drop-shadow(0 8px 10px rgba(40, 25, 5, 0.25)); transform: rotate(var(--r)); transition: transform 0.35s cubic-bezier(.2, .8, .2, 1), filter 0.35s; }
+  .case:hover, .case:focus-within { transform: translateY(-12px) rotate(0deg); filter: drop-shadow(0 22px 22px rgba(40, 25, 5, 0.35)); z-index: 2; }
+  .card {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 22px 18px;
+    background: var(--paper);
+    background-image: var(--grain);
+    /* cut corner */
+    clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%);
+  }
+  .card::after { /* folded corner flap */
+    content: ''; position: absolute; top: 0; right: 0; width: 28px; height: 28px;
+    background: linear-gradient(225deg, transparent 50%, var(--paper-2) 50%);
+    box-shadow: -2px 2px 3px rgba(0, 0, 0, 0.12);
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: center; padding-right: 22px; }
+  .code { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--stamp); }
+  .icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1.5px solid var(--ink); border-radius: 50%; font-size: 22px; transition: background 0.3s, color 0.3s; }
+  .case:hover .icon { background: var(--ink); color: var(--orange); }
+  h3 { font-size: 21px; margin: 18px 0 14px; min-height: 2.4em; }
+  ul { list-style: none; display: grid; gap: 8px; font-size: 14.5px; line-height: 1.5; color: var(--ink-soft); flex: 1; }
+  ul li { position: relative; padding-left: 20px; }
+  ul li::before { content: '—'; position: absolute; left: 0; color: var(--stamp); }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 12px; border-top: 1px dashed var(--rule); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-faint); }
+  .barcode { width: 70px; height: 18px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px); opacity: 0.75; }
+  .card-stamp { position: absolute; right: 14px; bottom: 50px; font-size: 13px; opacity: 0; transform: scale(1.6); transition: opacity 0.2s, transform 0.25s cubic-bezier(.3, 1.6, .5, 1); }
+  .case:hover .card-stamp, .case:focus-within .card-stamp { opacity: 1; transform: scale(1); }
+
+  @media (max-width: 1100px) { .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) {
+    .head { grid-template-columns: 1fr; }
+    .brief { justify-self: center; }
+  }
+  @media (max-width: 560px) { .cases { grid-template-columns: 1fr; } h3 { min-height: 0; } }
+</style>

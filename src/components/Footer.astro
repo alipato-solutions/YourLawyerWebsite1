@@ -1,0 +1,109 @@
+---
+import { Icon } from 'astro-icon/components';
+import Folder from './Folder.astro';
+import Stamp from './decals/Stamp.astro';
+import PaperClip from './decals/PaperClip.astro';
+import { folders, site, footerServices, hero } from '../config/site';
+const f = folders.contact;
+const year = new Date().getFullYear();
+const tel = (n: string) => `tel:${n.replace(/[^\d+]/g, '')}`;
+---
+
+<Folder id={f.id} num={f.num} tab={f.tab} index={6} color={f.color} class="contact-folder">
+  <div class="grid">
+    <div class="intro">
+      <p class="eyebrow light" data-reveal><span class="num">{f.num}</span> — Contact</p>
+      <h2 class="heading-xl" data-type>Ready to open <span class="hl" data-hl>your case?</span></h2>
+      <p class="lede light" data-reveal>{site.description}.</p>
+      <div class="cta" data-reveal>
+        <a href={tel(site.phones[0])} class="btn">{hero.cta.label}</a>
+      </div>
+      <ul class="social" data-reveal>
+        {site.social.map((s) => (
+          <li><a href={s.href} aria-label={s.label}><Icon name={s.icon} /></a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="cards">
+      <article class="card paper" data-reveal>
+        <PaperClip class="clip" />
+        <p class="card-head">Contact card</p>
+        <ul class="contact">
+          <li>
+            <Icon name="mdi:phone" class="ci" />
+            <span>{site.phones.map((p) => <a href={tel(p)}>{p}</a>)}</span>
+          </li>
+          <li>
+            <Icon name="mdi:email-outline" class="ci" />
+            <span>{site.emails.map((e) => <a href={`mailto:${e}`}>{e}</a>)}</span>
+          </li>
+          <li>
+            <Icon name="mdi:map-marker" class="ci" />
+            <address>{site.address.map((l) => <span>{l}</span>)}</address>
+          </li>
+          <li>
+            <Icon name="mdi:clock-outline" class="ci" />
+            <span><b>Open hour</b>{site.openHours}</span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="card paper index" data-reveal>
+        <p class="card-head">Services</p>
+        <ul class="services">
+          {footerServices.map((s) => <li><a href="/#services">{s}</a></li>)}
+        </ul>
+      </article>
+    </div>
+  </div>
+
+  <div class="eof">
+    <Stamp text="End of file" rotate={-4} color="var(--orange)" />
+    <p>&copy; {year} {site.name}. All rights reserved.</p>
+    <p><a href="#">Privacy Policy</a> · <a href="#">Terms of Use</a></p>
+  </div>
+</Folder>
+
+<style>
+  :global(.contact-folder) { padding-bottom: 24px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
+  .light { color: rgba(247, 242, 230, 0.75); }
+  .eyebrow.light .num { color: var(--orange); }
+  .eyebrow { margin-bottom: 18px; }
+  .intro :global(.hl) { color: var(--paper); }
+  .lede { margin-top: 24px; }
+  .cta { margin-top: 34px; }
+  .social { list-style: none; display: flex; gap: 10px; margin-top: 34px; }
+  .social a { display: grid; place-items: center; width: 44px; height: 44px; border: 1.5px dashed rgba(247, 242, 230, 0.6); border-radius: 50%; color: var(--paper); font-size: 18px; transition: background 0.2s, color 0.2s, transform 0.2s; }
+  .social a:hover { background: var(--orange); color: var(--navy); border-color: var(--orange); transform: rotate(-10deg); }
+
+  .cards { display: grid; gap: 30px; }
+  .card { color: var(--ink); padding: 26px 28px; }
+  .card:first-child { transform: rotate(1.2deg); }
+  .card.index { transform: rotate(-1deg); background-image: repeating-linear-gradient(transparent 0 29px, #b9cde0 29px 30px), var(--grain); }
+  .card :global(.clip) { top: -30px; right: 40px; transform: rotate(8deg); }
+  .card-head { font-family: var(--font-type); font-size: 22px; padding-bottom: 10px; margin-bottom: 16px; border-bottom: 2px solid var(--stamp); }
+  .contact { list-style: none; display: grid; gap: 16px; font-size: 15px; }
+  .contact li { display: flex; gap: 14px; align-items: flex-start; }
+  .contact span, address { display: flex; flex-direction: column; font-style: normal; }
+  .contact b { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+  .contact a, .services a { text-decoration: none; }
+  .contact a:hover, .services a:hover { color: var(--stamp); }
+  .ci { width: 22px; height: 22px; color: var(--stamp); flex-shrink: 0; margin-top: 2px; }
+  .services { list-style: none; display: grid; font-size: 15px; line-height: 30px; }
+  .services li::before { content: '☐ '; color: var(--stamp); }
+  .services li:hover::before { content: '☑ '; }
+
+  .eof {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 30px;
+    margin-top: clamp(48px, 7vw, 96px); padding-top: 24px;
+    border-top: 1px dashed rgba(247, 242, 230, 0.3);
+    font-size: 13px; color: rgba(247, 242, 230, 0.7);
+  }
+  .eof :global(.stamp) { font-size: 16px; mix-blend-mode: normal; }
+  .eof a { text-decoration: none; }
+  .eof a:hover { color: var(--orange); }
+
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .eof { justify-content: center; text-align: center; } }
+</style>

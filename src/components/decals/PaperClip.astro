@@ -1,0 +1,13 @@
+---
+interface Props { class?: string; color?: string }
+const { class: className = '', color = '#9aa3ad' } = Astro.props;
+---
+
+<svg class:list={['clip', className]} viewBox="0 0 40 110" aria-hidden="true">
+  <path d="M28 30 V88 a10 10 0 0 1 -20 0 V20 a14 14 0 0 1 28 0 V82" fill="none" stroke={color} stroke-width="4.5" stroke-linecap="round" />
+  <path d="M28 30 V88 a10 10 0 0 1 -20 0 V20 a14 14 0 0 1 28 0 V82" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4" stroke-linecap="round" transform="translate(-1 -1)" />
+</svg>
+
+<style>
+  .clip { position: absolute; width: 30px; height: auto; filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.3)); pointer-events: none; z-index: 3; }
+</style>

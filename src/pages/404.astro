@@ -1,0 +1,10 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import Stamp from '../components/decals/Stamp.astro';
+---
+
+<PageLayout title="Case not found." tab="Error 404">
+  <p>The file you requested isn't in our cabinet. It may have been moved, archived, or never filed.</p>
+  <p style="margin-top:24px;font-size:26px"><Stamp text="Not on record" rotate={-6} /></p>
+  <a href="/" class="btn">Return to the case file</a>
+</PageLayout>

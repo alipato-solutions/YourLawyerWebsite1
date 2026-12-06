@@ -1,0 +1,200 @@
+@import '@fontsource/special-elite/400.css';
+@import '@fontsource/courier-prime/400.css';
+@import '@fontsource/courier-prime/700.css';
+@import '@fontsource/courier-prime/400-italic.css';
+
+/* ------------------------------------------------------------------
+   Case-file design tokens
+   ------------------------------------------------------------------ */
+:root {
+  /* brand */
+  --navy: #14213d;
+  --navy-2: #1c2c4f;
+  --orange: #fca311;
+
+  /* stationery */
+  --desk: #101a31;
+  --paper: #f7f2e6;
+  --paper-2: #efe7d4;
+  --rule: #d9d0b9;
+  --margin-red: #d98b84;
+  --ink: #1f1d1a;
+  --ink-soft: #4d483f;
+  --ink-faint: #7a7364;
+  --stamp: #b3261e;
+
+  /* folder colours */
+  --manila: #e6cd97;
+  --manila-edge: #cfb176;
+  --kraft: #c9a274;
+  --kraft-edge: #ad8657;
+  --slate: #9db0c4;
+  --slate-edge: #7f94ab;
+
+  --font-type: 'Special Elite', 'Courier New', monospace;
+  --font-body: 'Courier Prime', 'Courier New', monospace;
+
+  --container: 1240px;
+  --header-h: 76px;
+  --radius: 6px;
+  --shadow-paper: 0 1px 1px rgba(0, 0, 0, 0.08), 0 8px 18px -6px rgba(20, 20, 10, 0.25);
+  --shadow-lift: 0 2px 2px rgba(0, 0, 0, 0.08), 0 22px 40px -12px rgba(20, 20, 10, 0.4);
+
+  /* speckled alpha mask for worn rubber-stamp ink */
+  --ink-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+
+  /* subtle paper grain, reused as an overlay */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--desk);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(252, 163, 17, 0.06), transparent 60%),
+    var(--grain);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
+h1, h2, h3, h4 { font-family: var(--font-type); font-weight: 400; line-height: 1.2; letter-spacing: 0.01em; }
+a { color: inherit; }
+img { max-width: 100%; height: auto; display: block; }
+ul, ol { margin: 0; padding: 0; }
+button { font: inherit; }
+:focus-visible { outline: 2px dashed var(--orange); outline-offset: 3px; }
+
+.container { width: 100%; max-width: calc(var(--container) + 48px); margin: 0 auto; padding: 0 24px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ------------------------------------------------------------------
+   Paper & typography helpers
+   ------------------------------------------------------------------ */
+.paper {
+  position: relative;
+  background-color: var(--paper);
+  background-image: var(--grain);
+  box-shadow: var(--shadow-paper);
+}
+.paper.ruled {
+  background-image:
+    linear-gradient(90deg, transparent 63px, var(--margin-red) 63px, var(--margin-red) 64px, transparent 64px),
+    repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px),
+    var(--grain);
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.eyebrow .num { color: var(--stamp); }
+
+.heading-xl { font-size: clamp(38px, 5.4vw, 76px); line-height: 1.08; }
+.heading-lg { font-size: clamp(30px, 3.6vw, 50px); line-height: 1.15; }
+.heading-md { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.25; }
+.lede { font-size: 18px; line-height: 1.75; color: var(--ink-soft); max-width: 60ch; }
+
+/* orange highlighter swipe — animated in via JS (--hl 0 → 1) */
+.hl {
+  --hl: 1;
+  background-image: linear-gradient(100deg, rgba(252, 163, 17, 0) 0.5%, rgba(252, 163, 17, 0.75) 2%, rgba(252, 163, 17, 0.55) 96%, rgba(252, 163, 17, 0) 99%);
+  background-repeat: no-repeat;
+  background-size: calc(var(--hl) * 100%) 0.55em;
+  background-position: 0 88%;
+  padding: 0 0.08em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* redaction bar */
+.redact { background: var(--ink); color: transparent; border-radius: 1px; user-select: none; }
+
+/* ------------------------------------------------------------------
+   Buttons
+   ------------------------------------------------------------------ */
+.btn {
+  --btn-bg: var(--orange);
+  --btn-fg: var(--navy);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-type);
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border: 0;
+  border-radius: 2px;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--navy);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--navy); }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--navy); }
+.btn-ghost { --btn-bg: transparent; --btn-fg: var(--ink); box-shadow: none; border: 1.5px dashed currentColor; }
+.btn-ghost:hover { box-shadow: none; transform: translateY(-2px); }
+
+.link-arrow {
+  font-family: var(--font-type);
+  text-decoration: none;
+  border-bottom: 1.5px dashed currentColor;
+  padding-bottom: 2px;
+  transition: color 0.2s;
+}
+.link-arrow:hover { color: var(--stamp); }
+
+.round-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 20px;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.round-btn:hover:not(:disabled) { background: var(--ink); color: var(--paper); transform: rotate(-6deg); }
+.round-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ------------------------------------------------------------------
+   Typewriter caret used by the typing animation
+   ------------------------------------------------------------------ */
+.tw-caret {
+  /* zero-width so moving it never re-wraps the line being typed */
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0.95em;
+  vertical-align: -0.08em;
+  animation: caret 0.9s steps(1) infinite;
+}
+.tw-caret::after {
+  content: '';
+  position: absolute;
+  left: 0.03em;
+  top: 0;
+  width: 0.08em;
+  height: 100%;
+  background: currentColor;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

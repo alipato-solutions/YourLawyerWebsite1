@@ -1,0 +1,137 @@
+---
+import { Image } from 'astro:assets';
+import Folder from './Folder.astro';
+import PaperClip from './decals/PaperClip.astro';
+import Stamp from './decals/Stamp.astro';
+import CoffeeRing from './decals/CoffeeRing.astro';
+import { hero, caseFile, folders, services, lawyers, site } from '../config/site';
+const f = folders.hero;
+---
+
+<Folder id={f.id} num={f.num} tab={f.tab} index={0} color={f.color} class="hero-folder">
+  <div class="hero">
+    <CoffeeRing class="hero-ring" />
+
+    <article class="sheet paper" data-hero-sheet>
+      <span class="punch" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="meta">
+        <span>Case <b>{caseFile.number}</b></span>
+        <span>Filed <b>{caseFile.filed}</b></span>
+        <span>Client <b>{caseFile.client}</b></span>
+      </div>
+      <h1 class="heading-xl title" data-type data-type-speed="0.045">
+        {hero.titlePre} <span class="hl" data-hl>{hero.titleMark}</span>
+      </h1>
+      <p class="lede" data-reveal>{hero.text}.</p>
+      <div class="ctas" data-reveal>
+        <a href={hero.cta.href} class="btn">{hero.cta.label}</a>
+        <a href={hero.secondary.href} class="link-arrow">{hero.secondary.label} &rarr;</a>
+      </div>
+      <dl class="facts" data-reveal>
+        <div><dt>Practice areas</dt><dd>{String(services.length).padStart(2, '0')}</dd></div>
+        <div><dt>Counsel on record</dt><dd>{String(lawyers.length).padStart(2, '0')}</dd></div>
+        <div><dt>Office hours</dt><dd>Mon–Fri · 9–4</dd></div>
+      </dl>
+    </article>
+
+    <div class="side">
+      <figure class="polaroid" data-polaroid>
+        <PaperClip class="clip" />
+        <Image src={hero.image} alt={hero.imageAlt} widths={[360, 540, 720]} sizes="(max-width: 900px) 70vw, 360px" loading="eager" class="photo" />
+        <figcaption><span>Exhibit A</span>{hero.imageCaption}</figcaption>
+        <div class="sheet-stamp"><Stamp text="Confidential" sub="Attorney–client" rotate={-14} /></div>
+      </figure>
+      <div class="gavel-slot" data-gavel-slot>
+        <span class="evidence" data-evidence>Evidence 01 · {site.name}</span>
+      </div>
+    </div>
+  </div>
+</Folder>
+
+<style>
+  :global(.hero-folder) { padding-top: var(--header-h); }
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: clamp(28px, 4vw, 64px);
+    align-items: start;
+  }
+  :global(.hero-ring) { right: 30%; top: -40px; opacity: 0.9; }
+
+  .sheet {
+    padding: clamp(28px, 4vw, 56px) clamp(22px, 4vw, 56px) clamp(32px, 4vw, 52px) clamp(56px, 7vw, 104px);
+    background-image:
+      linear-gradient(90deg, transparent clamp(40px, 5vw, 76px), var(--margin-red) clamp(40px, 5vw, 76px), var(--margin-red) calc(clamp(40px, 5vw, 76px) + 1px), transparent calc(clamp(40px, 5vw, 76px) + 1px)),
+      var(--grain);
+    transform: rotate(-0.6deg);
+  }
+  .punch { position: absolute; left: clamp(14px, 2vw, 26px); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-around; }
+  .punch i { width: 16px; height: 16px; border-radius: 50%; background: var(--desk); box-shadow: inset 1px 2px 2px rgba(0, 0, 0, 0.6); }
+
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-faint); padding-bottom: 18px; border-bottom: 1px dashed var(--rule); }
+  .meta b { color: var(--ink); font-weight: 700; }
+  .title { margin-top: 26px; }
+  .lede { margin-top: 26px; }
+  .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: 34px; }
+  .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 40px; margin-top: 40px; padding-top: 20px; border-top: 1px dashed var(--rule); }
+  .facts dt { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); }
+  .facts dd { font-family: var(--font-type); font-size: 24px; }
+  .sheet-stamp { position: absolute; left: -46px; bottom: 70px; font-size: 18px; z-index: 2; }
+
+  .side { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 10px; }
+  .polaroid {
+    position: relative;
+    width: min(360px, 100%);
+    padding: 14px 14px 18px;
+    background: #fbf9f3;
+    box-shadow: var(--shadow-lift);
+    transform: rotate(3deg);
+  }
+  .polaroid :global(.clip) { top: -34px; left: 36px; transform: rotate(-8deg); }
+  .photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; filter: sepia(0.15) contrast(1.02); }
+  figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-family: var(--font-type); font-size: 16px; }
+  figcaption span { color: var(--stamp); }
+
+  .gavel-slot {
+    position: relative;
+    width: min(460px, 112%);
+    aspect-ratio: 420 / 300;
+    margin-top: -70px;
+    margin-left: -30%;
+    z-index: 1;
+  }
+  .evidence {
+    position: absolute; inset: 22% 6% 4% 6%;
+    display: grid; place-items: end center;
+    padding-bottom: 6px;
+    border: 2px dashed rgba(31, 29, 26, 0.35);
+    border-radius: 50%;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-faint);
+    opacity: 0;
+  }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .side { flex-direction: row; justify-content: center; align-items: flex-end; gap: 12px; }
+    .polaroid { width: 58%; max-width: 300px; }
+    .gavel-slot { width: 52%; margin: 0 0 0 -14%; }
+    .facts { grid-template-columns: repeat(2, auto); }
+    .sheet-stamp { display: none; }
+  }
+  @media (max-width: 600px) {
+    .sheet {
+      padding: 26px 18px 30px 46px;
+      background-image:
+        linear-gradient(90deg, transparent 34px, var(--margin-red) 34px, var(--margin-red) 35px, transparent 35px),
+        var(--grain);
+    }
+    .punch { left: 9px; }
+    .punch i { width: 12px; height: 12px; }
+    .meta { flex-direction: column; gap: 2px; font-size: 12px; }
+    .lede { font-size: 16px; }
+    .btn { font-size: 15px; }
+    .facts { gap: 10px 24px; }
+    .facts dd { font-size: 20px; }
+  }
+</style>

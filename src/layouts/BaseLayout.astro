@@ -1,0 +1,55 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Intro from '../components/Intro.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  intro?: boolean;
+}
+const { title, description, intro = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={title} description={description} />
+    <script is:inline define:vars={{ intro }}>
+      // Runs before paint: decide whether the opening sequence plays (once per session).
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduced) d.classList.add('anim');
+        var seen = false;
+        try { seen = sessionStorage.getItem('yl-intro') === '1'; } catch (e) {}
+        if (intro && !reduced && !seen && !location.hash) d.classList.add('intro-play');
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    {intro && <Intro />}
+    <main id="main">
+      <slot />
+    </main>
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .skip-link { position: fixed; left: 12px; top: -60px; z-index: 200; background: var(--orange); color: var(--navy); padding: 10px 16px; font-family: var(--font-type); }
+  .skip-link:focus { top: 12px; }
+  /* Pre-hide animated content so it doesn't flash before GSAP takes over. */
+  html.anim [data-reveal],
+  html.anim [data-deal] > *,
+  html.anim [data-polaroid],
+  html.anim [data-hero-sheet] { opacity: 0; }
+  html.anim [data-type] { visibility: hidden; }
+  html.anim [data-hl] { --hl: 0; }
+</style>

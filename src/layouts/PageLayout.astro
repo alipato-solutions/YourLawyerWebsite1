@@ -1,0 +1,28 @@
+---
+// Interior page shell: a single folder under the fixed header.
+import BaseLayout from './BaseLayout.astro';
+import Folder from '../components/Folder.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  tab?: string;
+}
+const { title, description, tab = 'File' } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <Folder id="top" num="--" tab={tab} index={0} class="hero-folder">
+    <div class="content">
+      <h1 class="heading-xl" data-type>{title}</h1>
+      <div class="body" data-reveal><slot /></div>
+    </div>
+  </Folder>
+</BaseLayout>
+
+<style>
+  :global(.hero-folder) { padding-top: var(--header-h); }
+  .content { max-width: 760px; }
+  .body { margin-top: 28px; font-size: 18px; }
+  .body :global(.btn) { margin-top: 28px; }
+</style>

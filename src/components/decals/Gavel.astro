@@ -1,0 +1,241 @@
+---
+// Realistic turned-wood gavel + sound block, built from lathe-style profiles.
+// Parts (animated in src/scripts/main.ts):
+//   .gv-shadow  ground shadow      .gv-block  sound block
+//   .gv-cast    head's shadow on the block
+//   .gv-hammer  head + handle; pivots around the handle knob at (363 181)
+interface Props { class?: string }
+const { class: className = '' } = Astro.props;
+
+const f = (n: number) => +n.toFixed(2);
+
+/* ---------- Head: stacked cylinder segments (bottom → top draw order) ---------- */
+const HX = 146; // head axis x
+const K = 0.26; // ellipse squash (viewing angle)
+type Seg = { ya: number; yb: number; r: number; mat: 'wood' | 'brass'; rim?: boolean };
+const headSegs: Seg[] = [
+  { ya: 207, yb: 220, r: 38, mat: 'wood' }, // striking face chamfer
+  { ya: 193, yb: 209, r: 46, mat: 'wood', rim: true }, // lower rim
+  { ya: 181, yb: 195, r: 41.5, mat: 'wood' },
+  { ya: 128, yb: 183, r: 43.5, mat: 'brass' }, // brass band
+  { ya: 116, yb: 130, r: 41.5, mat: 'wood' },
+  { ya: 100, yb: 118, r: 46, mat: 'wood', rim: true }, // upper rim
+  { ya: 90, yb: 102, r: 38.5, mat: 'wood' }, // top cap
+];
+const side = (s: Seg) =>
+  `M${f(HX - s.r)} ${s.ya} V${s.yb} A${s.r} ${f(s.r * K)} 0 0 0 ${f(HX + s.r)} ${s.yb} V${s.ya} Z`;
+const lowerArc = (s: Seg) => `M${f(HX - s.r)} ${s.yb} A${s.r} ${f(s.r * K)} 0 0 0 ${f(HX + s.r)} ${s.yb}`;
+const top = headSegs[headSegs.length - 1];
+
+/* ---------- Handle: lathe profile, drawn horizontally then rotated ---------- */
+const AX = 155; // handle axis y (local)
+const profile: [number, number][] = [
+  [180, 9], [194, 9.4], [199, 11.2], [205, 11.2], [210, 8.2], [218, 7.6],
+  [326, 6.3], [330, 8.3], [336, 8.3], [340, 6.6], [345, 6.6], [350, 8.8],
+  [358, 10.2], [368, 10.2], [375, 9], [380, 7.4], [383, 5], [384.6, 2.4], [385, 0],
+];
+// cosine-interpolate the profile at 1px steps for smooth beads
+const samples: [number, number][] = [];
+for (let i = 0; i < profile.length - 1; i++) {
+  const [x0, r0] = profile[i];
+  const [x1, r1] = profile[i + 1];
+  for (let x = x0; x < x1; x += 1) {
+    const t = (x - x0) / (x1 - x0);
+    const m = (1 - Math.cos(t * Math.PI)) / 2;
+    samples.push([x, r0 + (r1 - r0) * m]);
+  }
+}
+samples.push(profile[profile.length - 1]);
+const handlePath =
+  `M${samples[0][0]} ${f(AX - samples[0][1])} ` +
+  samples.map(([x, r]) => `L${x} ${f(AX - r)}`).join(' ') +
+  ' ' +
+  [...samples].reverse().map(([x, r]) => `L${x} ${f(AX + r)}`).join(' ') +
+  ' Z';
+const rAt = (x: number) => samples.reduce((best, s) => (Math.abs(s[0] - x) < Math.abs(best[0] - x) ? s : best))[1];
+const beadLines = [199, 205, 210, 330, 336, 340, 345, 350].map((x) => {
+  const r = rAt(x);
+  return `M${x} ${f(AX - r)} A${f(r * 0.28)} ${f(r)} 0 0 1 ${x} ${f(AX + r)}`;
+});
+
+/* ---------- Sound block ---------- */
+const BX = 176;
+const BT = 236; // top face y
+const BR = 118;
+const BH = 30; // side height
+---
+
+<svg class:list={['gavel', className]} viewBox="0 0 420 300" role="img" aria-label="Wooden gavel resting on a sound block">
+  <defs>
+    <!-- wood grain: anisotropic noise turned into dark streaks, clipped to the shape -->
+    <filter id="gv-grain-v" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.16 0.008" numOctaves="4" seed="7" result="n" />
+      <feColorMatrix in="n" values="0 0 0 0 .2  0 0 0 0 .08  0 0 0 0 .02  1.25 0 0 0 -.52" result="g" />
+      <feComposite in="g" in2="SourceAlpha" operator="in" result="gi" />
+      <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="gi" /></feMerge>
+    </filter>
+    <filter id="gv-grain-h" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.3" numOctaves="4" seed="3" result="n" />
+      <feColorMatrix in="n" values="0 0 0 0 .2  0 0 0 0 .08  0 0 0 0 .02  1.25 0 0 0 -.52" result="g" />
+      <feComposite in="g" in2="SourceAlpha" operator="in" result="gi" />
+      <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="gi" /></feMerge>
+    </filter>
+    <filter id="gv-grain-ring" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.09" numOctaves="4" seed="11" result="n" />
+      <feColorMatrix in="n" values="0 0 0 0 .2  0 0 0 0 .08  0 0 0 0 .02  1.2 0 0 0 -.5" result="g" />
+      <feComposite in="g" in2="SourceAlpha" operator="in" result="gi" />
+      <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="gi" /></feMerge>
+    </filter>
+    <filter id="gv-blur-lg" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="7" /></filter>
+    <filter id="gv-blur-md" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="3.5" /></filter>
+    <filter id="gv-blur-sm" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="1.4" /></filter>
+
+    <!-- cylindrical shading, light from upper-left -->
+    <linearGradient id="gv-wood-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#241005" />
+      <stop offset=".1" stop-color="#4e230d" />
+      <stop offset=".27" stop-color="#8e4a20" />
+      <stop offset=".37" stop-color="#bd7740" />
+      <stop offset=".43" stop-color="#c9864d" />
+      <stop offset=".52" stop-color="#9c5526" />
+      <stop offset=".76" stop-color="#5e2b10" />
+      <stop offset=".93" stop-color="#3a1807" />
+      <stop offset="1" stop-color="#4a210b" />
+    </linearGradient>
+    <linearGradient id="gv-brass-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3d2905" />
+      <stop offset=".1" stop-color="#7a5a14" />
+      <stop offset=".26" stop-color="#d1a849" />
+      <stop offset=".35" stop-color="#fbe6a6" />
+      <stop offset=".39" stop-color="#fff8dc" />
+      <stop offset=".45" stop-color="#e8c264" />
+      <stop offset=".62" stop-color="#a77d22" />
+      <stop offset=".8" stop-color="#6d4d0f" />
+      <stop offset=".92" stop-color="#4a3307" />
+      <stop offset="1" stop-color="#7c5c1a" />
+    </linearGradient>
+    <linearGradient id="gv-round" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22" />
+      <stop offset=".35" stop-color="#fff" stop-opacity="0" />
+      <stop offset=".7" stop-color="#000" stop-opacity="0" />
+      <stop offset="1" stop-color="#000" stop-opacity=".35" />
+    </linearGradient>
+    <radialGradient id="gv-face" cx=".38" cy=".3" r=".85">
+      <stop offset="0" stop-color="#cf8a52" />
+      <stop offset=".55" stop-color="#9a5427" />
+      <stop offset="1" stop-color="#5a2a10" />
+    </radialGradient>
+    <radialGradient id="gv-brass-face" cx=".38" cy=".3" r=".85">
+      <stop offset="0" stop-color="#fff1c2" />
+      <stop offset=".5" stop-color="#d6ac4c" />
+      <stop offset="1" stop-color="#7a5714" />
+    </radialGradient>
+    <linearGradient id="gv-handle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a210b" />
+      <stop offset=".14" stop-color="#a65f2e" />
+      <stop offset=".26" stop-color="#d08d55" />
+      <stop offset=".38" stop-color="#a7602c" />
+      <stop offset=".7" stop-color="#5e2b10" />
+      <stop offset="1" stop-color="#2a1205" />
+    </linearGradient>
+    <radialGradient id="gv-block-top" cx=".4" cy=".35" r=".75">
+      <stop offset="0" stop-color="#c47d45" />
+      <stop offset=".6" stop-color="#94501f" />
+      <stop offset="1" stop-color="#5f2c10" />
+    </radialGradient>
+    <linearGradient id="gv-bevel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e1a46b" />
+      <stop offset=".5" stop-color="#a35c2a" />
+      <stop offset="1" stop-color="#5a280e" />
+    </linearGradient>
+  </defs>
+
+  <!-- ground shadow -->
+  <g class="gv-shadow">
+    <ellipse cx="196" cy="274" rx="168" ry="15" fill="rgba(0,0,0,.32)" filter="url(#gv-blur-lg)" />
+    <ellipse cx={BX} cy={BT + BH + 2} rx={BR - 4} ry="12" fill="rgba(0,0,0,.45)" filter="url(#gv-blur-md)" />
+  </g>
+
+  <!-- sound block -->
+  <g class="gv-block">
+    <!-- side band -->
+    <path
+      d={`M${BX - BR} ${BT} V${BT + BH} A${BR} 26 0 0 0 ${BX + BR} ${BT + BH} V${BT} Z`}
+      fill="url(#gv-wood-side)"
+      filter="url(#gv-grain-v)"
+    />
+    <path d={`M${BX - BR} ${BT} V${BT + BH} A${BR} 26 0 0 0 ${BX + BR} ${BT + BH} V${BT} Z`} fill="url(#gv-round)" opacity=".7" />
+    <!-- decorative groove -->
+    <path d={`M${BX - BR} ${BT + 15} A${BR} 26 0 0 0 ${BX + BR} ${BT + 15}`} fill="none" stroke="rgba(30,12,3,.55)" stroke-width="2" />
+    <path d={`M${BX - BR} ${BT + 17} A${BR} 26 0 0 0 ${BX + BR} ${BT + 17}`} fill="none" stroke="rgba(255,210,160,.18)" stroke-width="1.2" />
+    <!-- bottom lip -->
+    <path d={`M${BX - BR} ${BT + BH - 1} A${BR} 26 0 0 0 ${BX + BR} ${BT + BH - 1}`} fill="none" stroke="rgba(20,8,2,.6)" stroke-width="2" />
+    <!-- bevelled top edge -->
+    <ellipse cx={BX} cy={BT} rx={BR} ry="26" fill="url(#gv-bevel)" />
+    <!-- top face -->
+    <ellipse cx={BX} cy={BT - 2} rx={BR - 9} ry="22.5" fill="url(#gv-block-top)" filter="url(#gv-grain-ring)" />
+    <g fill="none" stroke-width="1">
+      <ellipse cx={BX} cy={BT - 2} rx={BR - 22} ry="19.5" stroke="rgba(40,16,4,.28)" />
+      <ellipse cx={BX} cy={BT - 1.4} rx={BR - 22} ry="19.5" stroke="rgba(255,215,170,.12)" />
+      <ellipse cx={BX} cy={BT - 2} rx={BR - 52} ry="13" stroke="rgba(40,16,4,.2)" />
+      <ellipse cx={BX} cy={BT - 2} rx="26" ry="5.2" stroke="rgba(40,16,4,.22)" />
+    </g>
+    <!-- sheen -->
+    <ellipse cx={BX - 30} cy={BT - 9} rx="46" ry="6" fill="rgba(255,235,205,.16)" filter="url(#gv-blur-sm)" />
+    <!-- head's shadow on the block (fades when the hammer lifts) -->
+    <ellipse class="gv-cast" cx="160" cy={BT - 2} rx="56" ry="11" fill="rgba(20,8,2,.55)" filter="url(#gv-blur-md)" />
+  </g>
+
+  <!-- hammer: handle first so the head sits on top of it -->
+  <g class="gv-hammer">
+    <g transform={`rotate(8.5 190 ${AX})`}>
+      <path d={handlePath} fill="url(#gv-handle)" filter="url(#gv-grain-h)" />
+      <g fill="none">
+        {beadLines.map((d) => <path d={d} stroke="rgba(28,10,2,.45)" stroke-width="1.1" />)}
+      </g>
+      <path d={`M214 ${AX - 4.8} L326 ${AX - 3.8}`} stroke="rgba(255,226,190,.32)" stroke-width="1.6" stroke-linecap="round" />
+      <ellipse cx="363" cy={AX - 5} rx="9" ry="2.2" fill="rgba(255,226,190,.35)" filter="url(#gv-blur-sm)" />
+      <!-- shadow where the handle enters the head -->
+      <ellipse cx="192" cy={AX + 2} rx="8" ry="12" fill="rgba(20,8,2,.5)" filter="url(#gv-blur-sm)" />
+    </g>
+
+    {headSegs.map((s) => (
+      <g>
+        <path
+          d={side(s)}
+          fill={s.mat === 'brass' ? 'url(#gv-brass-side)' : 'url(#gv-wood-side)'}
+          filter={s.mat === 'wood' ? 'url(#gv-grain-v)' : undefined}
+        />
+        {s.rim && <path d={side(s)} fill="url(#gv-round)" />}
+        <path d={lowerArc(s)} fill="none" stroke="rgba(20,8,2,.5)" stroke-width="1.2" />
+        <ellipse
+          cx={HX}
+          cy={s.ya}
+          rx={s.r}
+          ry={f(s.r * K)}
+          fill={s.mat === 'brass' ? 'url(#gv-brass-face)' : 'url(#gv-face)'}
+        />
+      </g>
+    ))}
+
+    <!-- brass details: specular streak + engraved lines -->
+    <rect x={HX - 43.5 + 87 * 0.36} y="131" width="3.2" height="49" fill="rgba(255,255,255,.75)" filter="url(#gv-blur-sm)" />
+    <path d={`M${HX - 43.5} 138 A43.5 11.3 0 0 0 ${HX + 43.5} 138`} fill="none" stroke="rgba(70,45,5,.35)" stroke-width="1" />
+    <path d={`M${HX - 43.5} 173 A43.5 11.3 0 0 0 ${HX + 43.5} 173`} fill="none" stroke="rgba(70,45,5,.35)" stroke-width="1" />
+
+    <!-- turned rings on the top face -->
+    <g fill="none" stroke-width="1">
+      <ellipse cx={HX} cy={top.ya} rx="28" ry="7.3" stroke="rgba(40,16,4,.3)" />
+      <ellipse cx={HX} cy={top.ya + 0.6} rx="28" ry="7.3" stroke="rgba(255,215,170,.14)" />
+      <ellipse cx={HX} cy={top.ya} rx="13" ry="3.4" stroke="rgba(40,16,4,.28)" />
+    </g>
+    <ellipse cx={HX - 10} cy={top.ya - 3} rx="16" ry="3" fill="rgba(255,235,205,.22)" filter="url(#gv-blur-sm)" />
+    <!-- vertical highlight down the wood body -->
+    <rect x={HX - 46 + 92 * 0.39} y="104" width="4" height="12" fill="rgba(255,230,200,.25)" filter="url(#gv-blur-sm)" />
+    <rect x={HX - 46 + 92 * 0.39} y="196" width="4" height="10" fill="rgba(255,230,200,.25)" filter="url(#gv-blur-sm)" />
+  </g>
+</svg>
+
+<style>
+  .gavel { display: block; width: 100%; height: auto; overflow: visible; }
+</style>

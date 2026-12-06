@@ -1,0 +1,144 @@
+---
+// A file folder: index tab + body. Folders are sticky and stack over each other
+// as you scroll (see src/scripts/main.ts → initFolders).
+interface Props {
+  id: string;
+  num: string;
+  tab: string;
+  index: number;
+  color?: 'manila' | 'kraft' | 'slate' | 'navy';
+  class?: string;
+}
+const { id, num, tab, index, color = 'manila', class: className = '' } = Astro.props;
+// Stagger tab positions across the width like a real filing drawer.
+const tabLeft = [3, 17, 31, 45, 59, 73, 3][index % 7];
+// Thumb-cut notch goes on the side opposite the tab so the two never collide.
+const notchX = tabLeft >= 40 ? '120px' : 'calc(100% - 120px)';
+---
+
+<span id={id} class="folder-anchor" data-folder-anchor></span>
+<section class:list={['folder', `folder-${color}`, className]} style={`--i:${index}; --tab-left:${tabLeft}%; --notch-x:${notchX}`} data-folder>
+  <div class="folder-inner" data-folder-inner>
+    <div class="folder-tab">
+      <span class="tab-num">{num}</span>
+      <span class="tab-label">{tab}</span>
+    </div>
+    <div class="folder-shadow" aria-hidden="true"></div>
+    <div class="folder-body">
+      <slot />
+    </div>
+    <div class="folder-shade" data-folder-shade aria-hidden="true"></div>
+  </div>
+</section>
+
+<style>
+  .folder {
+    --f: var(--manila);
+    --f-edge: var(--manila-edge);
+    --f-ink: var(--ink);
+    position: sticky;
+    top: var(--stick, var(--header-h));
+    z-index: calc(var(--i) + 1);
+    padding-inline: clamp(8px, 2vw, 28px);
+  }
+  .folder-anchor { display: block; height: 0; }
+  .folder-kraft { --f: var(--kraft); --f-edge: var(--kraft-edge); }
+  .folder-slate { --f: var(--slate); --f-edge: var(--slate-edge); }
+  .folder-navy { --f: var(--navy-2); --f-edge: #0d1730; --f-ink: var(--paper); }
+
+  .folder-inner {
+    position: relative;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-top: 44px; /* room for the tab */
+    transform-origin: 50% var(--oy, 0px);
+    will-change: transform;
+  }
+  /* box-shadow on an unmasked twin of the body: cheap to scale, and the notch stays a true cut-out */
+  .folder-shadow {
+    position: absolute;
+    inset: 44px 0 0 0;
+    border-radius: 4px 10px 10px 10px;
+    box-shadow: 0 -8px 18px rgba(0, 0, 0, 0.32), 0 22px 40px -8px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+
+  .folder-tab {
+    position: absolute;
+    top: 0;
+    /* never let a tab run past the folder edge on narrower screens */
+    left: min(var(--tab-left), calc(100% - 270px));
+    height: 46px;
+    min-width: 210px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--f);
+    background-image: var(--grain);
+    color: var(--f-ink);
+    border-radius: 12px 12px 0 0;
+    clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+    font-family: var(--font-type);
+    font-size: 15px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  }
+  .tab-num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 30px;
+    height: 22px;
+    padding: 0 6px;
+    background: var(--paper);
+    color: var(--stamp);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+  }
+
+  .folder-body {
+    position: relative;
+    background: var(--f);
+    background-image: var(--grain), linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 120px);
+    color: var(--f-ink);
+    border-radius: 4px 10px 10px 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+    padding: clamp(36px, 5vw, 72px) clamp(20px, 4.5vw, 64px) clamp(48px, 6vw, 88px);
+    min-height: calc(100vh - var(--header-h) - 44px);
+    /* thumb-cut notch on the top edge */
+    -webkit-mask: radial-gradient(circle 30px at var(--notch-x) 0, transparent 97%, #000 100%);
+    mask: radial-gradient(circle 30px at var(--notch-x) 0, transparent 97%, #000 100%);
+  }
+  /* folded spine crease */
+  .folder-body::before {
+    content: '';
+    position: absolute;
+    inset: 14px 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.12) 10%, rgba(0, 0, 0, 0.12) 90%, transparent);
+  }
+
+  .folder-shade {
+    position: absolute;
+    inset: 0;
+    background: #050a16;
+    opacity: 0;
+    pointer-events: none;
+    border-radius: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .folder-inner { padding-top: 38px; }
+    .folder-shadow { inset: 38px 0 0 0; }
+    .folder-tab { height: 40px; min-width: 0; padding: 0 18px; font-size: 13px; left: min(calc(var(--tab-left) * 0.6), calc(100% - 190px)); }
+    .folder-body { -webkit-mask: none; mask: none; border-radius: 4px 8px 8px 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .folder { position: relative; top: auto; }
+  }
+</style>

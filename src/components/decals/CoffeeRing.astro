@@ -1,0 +1,14 @@
+---
+interface Props { class?: string }
+const { class: className = '' } = Astro.props;
+---
+
+<svg class:list={['ring', className]} viewBox="0 0 200 200" aria-hidden="true">
+  <circle cx="100" cy="100" r="78" fill="none" stroke="rgba(120,72,30,.22)" stroke-width="9" stroke-dasharray="380 30 60 20" />
+  <circle cx="100" cy="100" r="72" fill="none" stroke="rgba(120,72,30,.12)" stroke-width="3" />
+  <circle cx="160" cy="58" r="5" fill="rgba(120,72,30,.18)" />
+</svg>
+
+<style>
+  .ring { position: absolute; width: 180px; height: 180px; pointer-events: none; mix-blend-mode: multiply; z-index: 0; }
+</style>
